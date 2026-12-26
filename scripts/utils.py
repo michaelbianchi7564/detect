@@ -1,15 +1,19 @@
 def validate_config(cfg):
-    if "strandedness" not in cfg or cfg["strandedness"] is None:
-        raise ValueError("strandedness must be set to 0, 1, or 2")
+    if "strandness" not in cfg or cfg["strandness"] is None:
+        raise ValueError("strandness must be set to 0, 1, or 2")
 
-    if cfg["strandedness"] not in [0, 1, 2]:
-        raise ValueError("Strandedness must be 0, 1, or 2")
+    if cfg["strandness"] not in [0, 1, 2]:
+        raise ValueError("Strandness must be 0, 1, or 2")
 
 
 # PARAMTER HELPER FUNCTION
 def dict_to_cli(cfg, exclude="extra",):                            # Define a dictionary for parameters
+    if isinstance(exclude, str):
+        exclude = (exclude,)
     cli = []                                      # Create an empty list of parameters
     for p, v in cfg.items():                     # Iterate al parameters
+        if p in exclude:
+            continue
         if v is None or v is False or v == "":    # For empty parameters
             continue
         elif v is True:                           # For True/False parameters
