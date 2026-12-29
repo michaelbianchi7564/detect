@@ -16,7 +16,7 @@ show_banner() {
  |____/|_____| |_| |_____\____| |_|  
 
  DETECT: Differential Expression & Transcriptomic Analysis Pipeline
- Version:  v1.0.0
+ Version:  v1.1.2
  Author:   Michael Bianchi
  GitHub:   https://github.com/michaelbianchi7564/detect
 ========================================================================

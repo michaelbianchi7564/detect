@@ -6,7 +6,7 @@
 
 [![Workflow: Snakemake](https://img.shields.io/badge/Workflow-Snakemake-emerald?style=flat-square)](https://snakemake.github.io)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg?style=flat-square)](https://www.gnu.org/licenses/agpl-3.0)
-[![Version](https://img.shields.io/badge/Version-v1.1.0-green?style=flat-square)](https://github.com/michaelbianchi7564/detect)
+[![Version](https://img.shields.io/badge/Version-v1.1.2-green?style=flat-square)](https://github.com/michaelbianchi7564/detect)
 ---
 
 A scalable, reproducible **Snakemake pipeline** for genome-referenced differential expression analysis, unsupervised clustering, and automated heatmap generation.
@@ -20,12 +20,12 @@ This repository contains a fully automated, end-to-end, and highly reproducible 
 
 Designed following the FAIR data principles (Findable, Accessible, Interoperable and Reusable), the pipeline clearly separates workflow logic and user data. Researchers can shift from raw sequencing reads to statistical differential expression, unsupervised gene clustering, and publication-ready visualizations without modifying the underlying codebase.
 
-### Core Phylosophy & Architecture
+### Core Philosophy & Architecture
 * **Zero-Code Execution:** Users interact exclusively with localized configuration files and data directories. In this manner the pipeline logic remains unmodified and standardized.
 * **Isolated Environments:** Software dependencies are managed automatically through isolated Conda environments and R package versions, allowing the pipeline to run reproducibly.
-* **On-the-fly Data Validation:** the R `cli` package, the pipeline performs rigorous structural checks on metadata sample naming consistency, and count matrix integrity, aborting early with informative alerts if blocking anomalies are detected.
-* **Run Autonomy**: The pipeline architecture permits complete isolation between different projects. It needs a dedicated subdirectory for each run, independent datasets can be processed using distinct configuration profiles without risk of overwriting previous results.
-* **Gene-Level Quantitation & Integrity:** This pipeline's version is strictly at the **gene-level**. By passing unique feature identifiers from `featureCounts`.
+* **On-the-fly Data Validation:** Using the R `cli` package, the pipeline performs rigorous structural checks on metadata, sample name consistency, and count matrix integrity, aborting early with informative alerts if blocking anomalies are detected.
+* **Run Autonomy**: The pipeline architecture permits complete isolation between different projects. Each run needs a dedicated subdirectory, so independent datasets can be processed using distinct configuration profiles without risk of overwriting previous results.
+* **Gene-Level Quantitation & Integrity:** The pipeline works strictly at the **gene-level**. By passing unique feature identifiers from `featureCounts`.
 
 ### Pipeline Workflow & Integrated Software
 This workflow integrates widely used bioinformatics tools into a single reproducible pipeline, from raw sequencing reads to differential expression, gene clustering and publication-ready results:
@@ -33,20 +33,20 @@ This workflow integrates widely used bioinformatics tools into a single reproduc
 `FASTQ` → `FastQC` / `fastp` → `HISAT2` → `Samtools` → `featureCounts` → `DESeq2` (R) → Clustering & Heatmaps
 
 1. **Quality Control & Trimming:**
-* `FastQC`for raw read quality control.
-* `fastp`for ultra-fast, automated adapter trimming and quality filtering.
+* `FastQC` for raw read quality control.
+* `fastp` for ultra-fast, automated adapter trimming and quality filtering.
 2. **Alignment & Quantification:**
-* `HISAT2`for splice-aware genomic alignment.
-* `samtools`& `Picard`for structural BAM sorting, indexing, and alignment metrix extraction.
-* `featureCounts`(Subread) for rapid genomic geature-level quantification.
+* `HISAT2` for splice-aware genomic alignment.
+* `samtools` & `Picard` for structural BAM sorting, indexing, and alignment metrics extraction.
+* `featureCounts` (Subread) for rapid genomic feature-level quantification.
 3. **Differential Expression & Clustering (R):**
-* `DESeq2`for robust differential expression analysis, utilizing `ashr`for log2 fold-change shrinkage.
-* `ggplot2` & `pheatmap`for automated generation of PCA plots, Volcano plots, and expression heatmaps.
-* `dynamicTreecut`for unsupervised hierarchical clustering and automated gene cluster assignment.
+* `DESeq2` for robust differential expression analysis, utilizing `ashr` for log2 fold-change shrinkage.
+* `ggplot2` & `pheatmap` for automated generation of PCA plots, Volcano plots, and expression heatmaps.
+* `dynamicTreeCut` for unsupervised hierarchical clustering and automated gene cluster assignment.
 
 ### Input & Output at first glance
-* **Inputs:** Raw paired-end or single-end `FASTQ` files, a sample `metadata.csv`, a `config.yaml`, and reference genomes files (`FASTA` / `GTF` / `GFF`).
-* **Outputs:** Results in `XLSX`and `CSV`tables for differential expressions, detailed `PDF` plots for visual inspection, and R objects (`.rds`) to allow immediate downstream customization in R.
+* **Inputs:** Raw paired-end `FASTQ` files, a sample `metadata.tsv`, a `config.yaml`, and reference genomes files (`FASTA` / `GTF` / `GFF`).
+* **Outputs:** Results in `XLSX` and `CSV` tables for differential expression, detailed `PDF` plots for visual inspection, and R objects (`.rds`) to allow immediate downstream customization in R.
 
 ## 2. 📋 REQUIREMENTS
 
@@ -55,7 +55,7 @@ Before installing and running the pipeline, ensure your system meets the followi
 ### Operating System & Compatibility
 The underlying bioinformatic binaries (such as `HISAT2`, `SamTools`, and `Subread`) are natively compiled for Linux architectures.
 * **Linux (Highly Recommended):** Fully tested and natively supported.
-* **Windows:** Not natively supported. Windows users can run the pypeline perfectly by enabling **WSL2** (Windows Subsystem for Linux) and installing Miniconda inside the Linux subsystem.
+* **Windows:** Not natively supported. Windows users can run the pipeline perfectly by enabling **WSL2** (Windows Subsystem for Linux) and installing Miniconda inside the Linux subsystem.
 * **MacOS:** Not natively supported on Apple silicon (M1/M2/M3/M4) due to missing ARM64 binaries for legacy bioinformatic tools on Bioconda. Intel-based Macs may work.
 
 ### Hardware Resource Allocations
@@ -67,16 +67,20 @@ The underlying bioinformatic binaries (such as `HISAT2`, `SamTools`, and `Subrea
 
 ## 3. 🧬 REFERENCE GENOME PREPARATION
 
-Before launching a new run, you must manually place your reference sequence and annotation files into the  folder `reference_genomes/`. To ensure a correct integration with the alignment and quantification rules, follow this mandatory naming convention:
+Before launching a new run, you must manually place your reference sequence and annotation files into a dedicated subfolder of `reference_genomes/`, named after your organism (e.g. `reference_genomes/organism1/`). The folder name must match the `species` value in your `config.yaml`. To ensure a correct integration with the alignment and quantification rules, follow this mandatory naming convention:
 1. **Reference Genome:** Save the genomic assembly file in FASTA format as `genome.fna`.
-2. **Annotation File:** Save the corresponding structural gene annotation in GFF format as `annotation.gff`.
+2. **Annotation File (GFF):** Save the corresponding structural gene annotation in GFF format as `annotation.gff`.
+3. **Annotation File (GTF):** Save the corresponding structural gene annotation in GTF format as `annotation.gtf`.
 
 Your project tree for references must look exactly like this:
 
+```text
 reference_genomes/
-├── genome.fna              # Reference genome
-├── annotation.gff
-└── annotation.gtf
+└── organism1/        # One folder per organism (matches `species` in config.yaml)
+    ├── genome.fna        # Reference genome (FASTA)
+    ├── annotation.gff    # Gene Annotation (GFF)
+    └── annotation.gtf    # Gene Annotation (GTF)
+```
 
 ## 4. 🚀 QUICK START
 
@@ -109,7 +113,7 @@ To download the raw data and run the complete biological analysis (approx 2-3 ho
 ### Step 1: Download the Test Dataset
 Run the automated download script. It pulls the complete reference files, build the `.gtf` annotation, and fetch the raw dataset from the NCBI Cloud Storage mirror directly into `runs/E_coli_benchmark/DATA/`:
 ```bash
-chmod +x download_benchmark_data.sh
+chmod +x download_full_benchmark_data.sh
 ./download_full_benchmark_data.sh
 ```
 
@@ -130,20 +134,21 @@ ls -lh runs/E_coli_benchmark/results/
 
 ## 5. 📁  REPOSITORY ARCHITECTURE
 
-The structure of this repository is projected to maintain a strict separation between pipeline logic, configuration parameters, and run-specific execution data. This layout allows the pipeline to be portable and easy adaptable to new datasets.
+The structure of this repository is designed to maintain a strict separation between pipeline logic, configuration parameters, and run-specific execution data. This layout allows the pipeline to be portable and easily adaptable to new datasets.
 
+```text
 .
 ├── config/
 │   └── config.yaml                 # Global pipeline parameters and software settings
 ├── reference_genomes/              # Contains reference genomes
-│   ├── your_organism_name/         # Each folder contains reference genome and annotation files of a species
+│   ├── organism1/                  # Each folder contains reference genome and annotation files of a species
+│   │   ├── genome.fna              # Reference genome (FASTA)
+│   │   ├── annotation.gff          # Annotation file (GFF)
+│   │   └── annotation.gtf          # Annotation file (GTF)
 ├── runs/                           # Isolated run environments
 │   ├── E_coli_test/                # Standard Quick-Start run directory
 │   │   ├── DATA/                   # Input FASTQ files (subsampled)
-│   │   ├── results/                # Pipeline's outputs
-│   │   └── metadata.tsv            # Experimental design & sample mapping sheet
-│   └── E_coli_benchmark/           # Full biological benchmark run directory   
-│   │   ├── DATA/                   # Input FASTQ files (subsampled)
+│   │   ├── config.yaml             # Run-specific configuration
 │   │   ├── results/                # Pipeline's outputs
 │   │   └── metadata.tsv            # Experimental design & sample mapping sheet
 ├── scripts/                        # Helper scripts for downstream analyses
@@ -159,14 +164,19 @@ The structure of this repository is projected to maintain a strict separation be
 │   │   ├── R.yaml                  # R/DESeq2 env
 │   │   └── subread.yaml            # Quantitation (featureCounts) env
 │   └── RNA_seq.smk                 # Master Snakefile defining the workflow rules
-├── run_pipeline.sh                 # Master execution wrapper bash script
-└── README.md                       # Project documentation and quick-start guide
+├── CHANGELOG.md                    
+├── CITATION.cff
+├── LICENSE
+├── README.md                       # Project documentation and quick-start guide
+└── run_pipeline.sh                 # Master execution wrapper bash script
+
+```
 
 ### Architecture Highlights
 * `workflow/RNA_seq.smk`: The core of the pipeline. It defines the logical flow of execution from raw FASTQ pre-processing to gene expression counts.
-* `workflow/envs`: To guarantee absolute reproducibility, each rule of this pipeline is run inside an isolated Conda environment defineby by these `.yaml`files.
-* `config/config.yaml`: Contains global configuration (e.g. reference genome, software flags, and tool parameters). It is designed to avoid harcoding of settings inside the rules.
-* `runs/`: Every test, benchmark, or project runs inside its own subdirectory under `runs/`. This prevents data clashing and guarantee that root repository remains clean. Each run directory carries its own `DATA/`, `REF/`, and `metadata.tsv` files. 
+* `workflow/envs`: To guarantee absolute reproducibility, each rule of this pipeline is run inside an isolated Conda environment defined by these `.yaml` files.
+* `config/config.yaml`: Contains global configuration (e.g. reference genome, software flags, and tool parameters). It is designed to avoid hardcoding of settings inside the rules.
+* `runs/`: Every test, benchmark, or project runs inside its own subdirectory under `runs/`. This prevents data clashing and guarantees that the root repository remains clean. Each run directory carries its own `DATA/`, `config.yaml`, and `metadata.tsv` files. 
 
 ## 6. ⚙️ CONFIGURATION & METADATA
 
@@ -184,36 +194,37 @@ This pipeline uses a tab-separated values (`tsv`) file to map raw FASTQ files to
 #### Example `metadata.tsv`:
 ```
 SAMPLE  CONDITION
-SRR35290504	TREAT_T
-SRR35290506	TREAT_T
-SRR35290507	TREAT_E
-SRR35290509	TREAT_E
-SRR35290510	TREAT_D
-SRR35290512	TREAT_D
+sample_1	CTRL
+sample_2	CTRL
+sample_3	CTRL
+sample_4	TREATED
+sample_5	TREATED
+sample_6	TREATED
 ```
 
 ### B. The Configuration Parameters (`config.yaml`)
 The pipeline behavior is controlled through a two-level system. Default parameters are located in `config/config.yaml`, while run-specific parameters can be customized in `runs/your_run/config.yaml`.
 Instead of editing the global pipeline defaults in `config/config.yaml`, copy the template to your run directory and modify only the necessary.
 
-```
-bash
-
+```bash
 cp config/config.yaml runs/your_run/config.yaml
 ```
 
 Open your local `runs/your_run/config.yaml` and update the essential paths and reference settings:
 
-```
-yaml
-
+``` yaml
+run_name: "your_run"           # MANDATORY: must match the folder name in runs/
+species: "organism1"           # Must match the folder name in reference_genomes/
 input_dir: "DATA"              # Folder containing your FASTQ files inside the run directory
-reference_condition: "TREAT_D" # The baseline/control group for DESeq2 contrasts
+reference_condition: "CTRL"    # The Reference/control group for DESeq2 contrasts. log2FC = condition / reference
 
 reference:
-  genome: "REF/your_genome.fna"
-  annotation_tab: "REF/your_annotation.gtf"
+  genome: "genome.fna"
+  annotation: "annotation.gff"
+  annotation_tab: "annotation.gtf"
 ```
+If `run_name` is empty or different from the run folder name, `run_pipeline.sh` stops with an explicit message before starting.
+
 ## 7. ⚡ PIPELINE EXECUTION MODE
 
 The execution of the pipeline is standardized through the wrapper script `run_pipeline.sh`. This script manages environment initialization and automated parameter passing to Snakemake.
@@ -235,36 +246,27 @@ To launch the actual computation:
 
 At the end of the execution, all processed files are structured inside your dedicated run directory.
 
+```text
 runs/your_run_name/results/
-├── QC/
-│   └── *_fastqc.{html,zip}          # Quality control reports for raw reads
-├── TRIMMING/
-│   ├── *.fastq.gz                   # Cleaned and quality-filtered reads
-│   ├── fastp.{json,html}            # Trimming statistics and adapter metrics
-│   ├── QC/ 
-│   │   └── *_trimmed_fastqc.html    # Quality control reports after trimming validation
-├── ALIGNMENT/
-│   ├── *.bam                        # Coordinate-sorted genomic alignments
-│   └── *.bam.bai                    # Coordinate indexes for IGV browser inspection
-├── QUANTIFICATION/
-│   ├── counts.txt                   # Raw gene-level count matrix from featureCounts
-│   └── counts.txt.summary           # Assignment metrics (Assigned, Unassigned, etc.)
+├── QC/                              # FastQC reports of raw reads
+├── TRIMMING/                        # fastp output and QC after trimming
+│   └── QC/                          # FastQC reports of trimmed reads
+├── ALIGNMENT/                       # Coordinate-sorted BAM files and .bai indexes
+├── QUANTIFICATION/                  # counts.txt, counts.txt.summary
+├── MULTIQC_REPORT/                  # multiqc_report.html
 └── DIFF_EXPR/
-    ├── rds_files/
-    │   └── *.rds                    # Serialized DESeq2 R objects for downstream analysis
-    ├── tables/
-    │   ├── *_VS_*.csv               # Statistical tables per contrast
-    │   ├── significative_genes.xlsx # Summary of significant DEGs
-    │   └── log2FC_matrix.csv        # Cleaned Log2FC matrix
-    └── plots/
-        ├── PCA.pdf                  # Unsupervised Principal Component Analysis
-        ├── heatmap_samples_vst.pdf  # VST profile heatmap of DEGs
-        └── heatmap_conditions_log2FC.pdf  # Expression profile heatmap of DEGs
+    ├── rds_files/                   # DESeq2 objects
+    ├── tables/                      # <condition>_VS_<control>.csv, significative_genes.xlsx,
+    │                                # log2FC_matrix, vsdata_matrix, cluster_assignment
+    └── plots/                       # PCA, volcano plots, heatmaps, hierarchical clustering
+```
+
+Contrasts are named `<condition>_VS_<control>`. A positive log2FC means higher expression in the condition (e.g. `TREATED`) than in the reference (`CTRL`).
 
 ## 9. 🔧 TROUBLESHOOTING NOTES
 
 ### A. Automatic Dot Rectification
-During data acquisition, the R's native `read.delim` automatically converts non-standard characters (e.g., `/`) with dots (`.`) in column names. The script `scripts/Differential_Expression_Analysis.R` handels this behaviour by matching the converted column names using regular expressions. 
+During data acquisition, R's native `read.delim` automatically converts non-standard characters (e.g., `/`) with dots (`.`) in column names. The script `scripts/Differential_Expression_Analysis.R` handles this behaviour by matching the converted column names using regular expressions. 
 
 ```R
 correct_pattern <- paste0("^runs\\.", config$run_name, "\\.", config$output_dir, "\\.ALIGNMENT\\.(.*)\\.bam$")
@@ -284,7 +286,7 @@ If you encounter any issues, broken links, or bugs while running **DETECT**, ple
 ### Copyright & Dual-Licensing Model
 **Copyright (c) 2026 Michael Bianchi** (`bianchi1994@libero.it`)
 
-Detect is a dual-licensed to accomodate both academic/open-source research and commercial enterprise applications:
+Detect is dual-licensed to accommodate both academic/open-source research and commercial enterprise applications:
 
 1. **Academic & Non-Commercial Use:** Released under the **[GNU Affero General Public License v3.0 (AGPLv3)](LICENSE)**. You are free to run, study, share, and modify this pipeline for research purposes. Any derivative work or network-accessible service using modified code must make its source code available under AGPLv3.
 2. **Commercial & Enterprise Use:** Requires a **Commercial License** to exempt your organization from AGPLv3 copyleft and network source-sharing obligations.
