@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------------------
 # DETECT - Differential Expression Analysis Script
-# Version: 1.0.0
+# Version: 1.1.2
 # Description: Automated execution of DESeq2 workflow.
 # ------------------------------------------------------------------------------
 
@@ -507,18 +507,16 @@ dev.off()
 # Log2FoldChange Heatmap -------------------------------------------------------
 ## Create Log2FoldChange Matrix
 log2fc_list <- lapply(comparisons, function(comp) {
-  group1 <- comp[1]
-  group2 <- comp[2]
-  
-  comp_name <- paste(comp[1], "VS", comp[2], sep = "_")
-  
-  res_plot <- as.data.frame(get_shrunk_results(dds_fit, group1, group2))
+  reference <- comp[1]    # denominator: reference level (e.g. CTRL)
+  other     <- comp[2]    # numerator: log2(other / reference), same as the tables
+
+  res_plot <- as.data.frame(get_shrunk_results(dds_fit, other, reference))
   data.frame(GeneID = rownames(res_plot), log2FC = res_plot$log2FoldChange, check.names = FALSE)
 })
 
-# Assigning comparison names
+# Assigning comparison names (same convention as results_list: <other>_VS_<reference>)
 comp_names <- sapply(comparisons, function(comp)
-  paste(comp[1], "VS", comp[2], sep = "_"))
+  paste(comp[2], "VS", comp[1], sep = "_"))
 
 names(log2fc_list) <- comp_names
 
