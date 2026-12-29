@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [1.1.2] - 2026-12-28
+## [1.1.2] - 2026-12-29
 
 ### Fixed
 - **Helper Functions Packaging:** `scripts/utils.py` did not include the fixes announced in earlier releases.
